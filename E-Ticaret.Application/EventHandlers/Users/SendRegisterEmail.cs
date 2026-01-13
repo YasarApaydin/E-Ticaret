@@ -130,4 +130,6 @@ namespace E_Ticaret.Application.EventHandlers.Users
           
         }
     }
+
+
 }

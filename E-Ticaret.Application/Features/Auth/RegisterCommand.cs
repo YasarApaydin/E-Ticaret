@@ -5,6 +5,7 @@ using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TS.Result;
@@ -17,16 +18,21 @@ namespace E_Ticaret.Application.Features.Auth;
         string Phone,
         string Password,
         string UserName,
-        string ImageUrl
+        IFormFile? ImageUrl
+) :IRequest<Result<string>>;
 
 
-        ) :IRequest<Result<string>>;
-
-
-internal sealed class RegisterCommandHandler(UserManager<AppUser> userManager, IImageRepository ımageRepository, IUnitOfWork unitOfWork, IMediator mediator, IEncryptionService encryptionService) : IRequestHandler<RegisterCommand, Result<string>>
+internal sealed class RegisterCommandHandler(IImageUploadService ımageUploadService,UserManager<AppUser> userManager, IImageRepository ımageRepository, IUnitOfWork unitOfWork, IMediator mediator, IEncryptionService encryptionService) : IRequestHandler<RegisterCommand, Result<string>>
 {
+
+  
+
+
     public async Task<Result<string>> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
+
+        string imageUrl;
+
         var checkIsUserName = await userManager.FindByNameAsync(request.UserName);
         if (checkIsUserName is not null)
         {
@@ -49,7 +55,21 @@ internal sealed class RegisterCommandHandler(UserManager<AppUser> userManager, I
 
         }
 
-        string encryptedImageUrl = encryptionService.EncryptString(request.ImageUrl);
+
+
+        if (request.ImageUrl is null)
+        {
+            // Kullanıcı resim yüklemedi → default resmi kullan
+            imageUrl = ımageUploadService.GetDefaultImageUrl();
+        }
+        else
+        {
+            // Kullanıcı resim yükledi → imgbb'ye yükle
+            imageUrl = await ımageUploadService.UploadImageAsync(request.ImageUrl,cancellationToken);
+        }
+        string encryptedImageUrl = encryptionService.EncryptString(imageUrl);
+
+      
 
 
 
@@ -96,6 +116,7 @@ internal sealed class RegisterCommandHandler(UserManager<AppUser> userManager, I
 
 
 
+
         await mediator.Publish(new UserDomainEvent(appUser, verifitionCode), cancellationToken);
 
         return Result<string>.Succeed("Kullanıcı Başarıyla Oluşturuldu.");
@@ -139,7 +160,6 @@ public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand
 
 
 
-        RuleFor(p => p.ImageUrl).NotEmpty().WithMessage("Kullanıcı Resmi Boş Olamaz.");
-        RuleFor(p => p.ImageUrl).NotNull().WithMessage("Kullanıcı Resmi Boş Olamaz");
+       
     }
 }

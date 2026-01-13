@@ -1,9 +1,11 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Enums;
+using E_Ticaret.Domain.Events.Orders;
 using E_Ticaret.Domain.Interfaces.Repositories;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
+using Microsoft.AspNetCore.Components.Forms;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Order;
@@ -13,7 +15,7 @@ namespace E_Ticaret.Application.Features.Order;
 
 internal sealed class CreateOrderCommandHandler(ICartRespository cartRepository,
     IOrderRepository orderRepository,
-    IUnitOfWork unitOfWork) : IRequestHandler<CreateOrderCommand, Result<Guid>>
+    IUnitOfWork unitOfWork,IMediator mediator) : IRequestHandler<CreateOrderCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
@@ -46,6 +48,11 @@ internal sealed class CreateOrderCommandHandler(ICartRespository cartRepository,
 
         await orderRepository.AddAsync(order);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await mediator.Publish(
+    new OrderCreatedDomainEvent(order.Id),
+    cancellationToken);
+
         return Result<Guid>.Succeed(order.Id);
 
     

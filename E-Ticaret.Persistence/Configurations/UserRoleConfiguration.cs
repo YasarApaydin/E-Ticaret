@@ -2,8 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace E_Ticaret.Persistence.Configurations
-{
+namespace E_Ticaret.Persistence.Configurations;
     internal sealed class UserRoleConfiguration : IEntityTypeConfiguration<AppUserRole>
     {
         public void Configure(EntityTypeBuilder<AppUserRole> builder)
@@ -28,4 +27,3 @@ namespace E_Ticaret.Persistence.Configurations
 
         }
     }
-}

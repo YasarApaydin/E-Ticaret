@@ -1,4 +1,5 @@
-﻿using E_Ticaret.Domain.Interfaces.Repositories;
+﻿using E_Ticaret.Domain.Entities;
+using E_Ticaret.Domain.Interfaces.Repositories;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
@@ -35,8 +36,10 @@ internal sealed class AddToCartCommandHandler(
         {
              cart = new E_Ticaret.Domain.Entities.Cart
             {
-                 UserId = request.UserId
-            };
+                
+                 AppUserId = request.UserId,
+                 Items = new List<CartItem>()
+             };
 
 
            await cartRepository.AddAsync(cart,cancellationToken);
@@ -45,18 +48,16 @@ internal sealed class AddToCartCommandHandler(
 
         var cartItem = cart.Items.FirstOrDefault(x => x.ProductId == request.ProductId);
 
-        if(cartItem is null)
+        if (cartItem is null)
         {
-            cartItem = new Domain.Entities.CartItem
+            cart.Items.Add(new CartItem   
             {
-                CartId = cart.Id,
                 ProductId = request.ProductId,
                 Quantity = request.Quantity,
                 UnitPrice = product.Price
-            };
-
-            cart.Items.Add(cartItem);
-        } else
+            });
+        }
+        else
         {
             cartItem.Quantity += request.Quantity;
         }

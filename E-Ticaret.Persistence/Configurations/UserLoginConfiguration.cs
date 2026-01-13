@@ -2,8 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace E_Ticaret.Persistence.Configurations
-{
+namespace E_Ticaret.Persistence.Configurations;
     internal sealed class UserLoginConfiguration : IEntityTypeConfiguration<AppUserLogin>
     {
         public void Configure(EntityTypeBuilder<AppUserLogin> builder)
@@ -20,4 +19,3 @@ namespace E_Ticaret.Persistence.Configurations
             builder.ToTable("AspNetUserLogins");
         }
     }
-}

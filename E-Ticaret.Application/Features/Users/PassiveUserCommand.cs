@@ -23,7 +23,7 @@ internal sealed class PassiveUserCommandHandler(UserManager<AppUser> userManager
 
         user.LockoutEnd = DateTimeOffset.MaxValue;
         await userManager.UpdateAsync(user);
-        return Result<string>.Succeed("Hesap Pasif Edilmiştir. Cıkışa Yönlendiriliyorsunuz.");
+        return Result<string>.Succeed("Hesap Pasif Edilmiştir.");
 
 
     

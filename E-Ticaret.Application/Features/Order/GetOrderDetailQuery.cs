@@ -1,4 +1,4 @@
-﻿using E_Ticaret.Domain.Common;
+﻿using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Domain.Interfaces.Repositories;
 using MediatR;
 using Microsoft.EntityFrameworkCore;

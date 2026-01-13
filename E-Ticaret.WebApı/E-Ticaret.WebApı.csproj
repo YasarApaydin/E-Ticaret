@@ -29,4 +29,10 @@
     <Folder Include="wwwroot\client-user-ui\partials\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="wwwroot\client-user-ui\css\user-style.css" />
+    <None Include="wwwroot\client-user-ui\index.html" />
+    <None Include="wwwroot\client-user-ui\js\main.js" />
+  </ItemGroup>
+
 </Project>

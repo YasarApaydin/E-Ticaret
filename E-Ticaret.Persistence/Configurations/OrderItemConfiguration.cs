@@ -11,6 +11,10 @@ namespace E_Ticaret.Persistence.Configurations
             builder.HasKey(x => x.Id);
             builder.ToTable("OrderItem");
 
+            builder.Property(x => x.UnitPrice).HasPrecision(18, 2);
+
+        
+          
         }
     }
 }

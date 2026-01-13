@@ -1,4 +1,4 @@
-﻿namespace E_Ticaret.Domain.Common
+﻿namespace E_Ticaret.Domain.Dtos
 {
     public class Pagination
     {

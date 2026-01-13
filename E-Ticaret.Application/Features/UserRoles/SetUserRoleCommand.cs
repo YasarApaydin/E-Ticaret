@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using FluentValidation;
 using GenericRepository;
 using MediatR;
 using TS.Result;
@@ -26,5 +27,18 @@ internal sealed class SetUserRoleCommandHandler(IUserRoleRepository userRoleRepo
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result<string>.Succeed("Kullanıcıya Role Atandı.");
+    }
+}
+
+
+public sealed class SetUserRoleValidator : AbstractValidator<SetUserRoleCommand>
+{
+    public SetUserRoleValidator()
+    {
+        RuleFor(x => x.UserId).NotEmpty().NotNull().WithMessage("UserId Boş Olamaz.");
+        RuleFor(x => x.RoleId).NotEmpty().NotNull().WithMessage("RoleId Boş Olamaz.");
+
+
+
     }
 }

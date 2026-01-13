@@ -30,7 +30,7 @@ internal sealed class CreateProductCommandHandler(IUnitOfWork unitOfWork, IProdu
         }
 
         E_Ticaret.Domain.Entities.Product product = request.Adapt<E_Ticaret.Domain.Entities.Product>();
-        productRepository.Add(product);
+        await   productRepository.AddAsync(product,cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result<string>.Succeed("Ürün Başarıyla Oluşturuldu.");
     }

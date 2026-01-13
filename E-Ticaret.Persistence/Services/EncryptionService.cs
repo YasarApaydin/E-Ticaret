@@ -3,8 +3,7 @@ using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace E_Ticaret.Persistence.Services
-{
+namespace E_Ticaret.Persistence.Services;
     internal sealed class EncryptionService : IEncryptionService
     {
 
@@ -88,4 +87,4 @@ namespace E_Ticaret.Persistence.Services
         }
 
     }
-}
+

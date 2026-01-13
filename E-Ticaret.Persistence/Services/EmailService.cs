@@ -1,16 +1,16 @@
 ﻿using E_Ticaret.Infrastructure.Abstractions;
 using E_Ticaret.Infrastructure.Options;
+using Microsoft.Extensions.Options;
 using System.Net;
 using System.Net.Mail;
 
-namespace E_Ticaret.Persistence.Services
-{
+namespace E_Ticaret.Persistence.Services;
     internal sealed class EmailService : IEmailService
     {
         private readonly EmailSettings emailSettings;
-        public EmailService(EmailSettings emailSettings)
+        public EmailService(IOptions<EmailSettings> emailSettings)
         {
-            this.emailSettings = emailSettings;
+            this.emailSettings = emailSettings.Value ;
         }
         public async Task SendEmailAsync(string to, string subject, string body)
         {
@@ -38,5 +38,4 @@ namespace E_Ticaret.Persistence.Services
             }
         }
     }
-}
 

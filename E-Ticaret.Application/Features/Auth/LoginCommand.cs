@@ -1,7 +1,10 @@
 ﻿using E_Ticaret.Domain.Entities;
+using E_Ticaret.Domain.Interfaces.Repositories;
 using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
+using GenericRepository;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TS.Result;
@@ -12,7 +15,7 @@ namespace E_Ticaret.Application.Features.Auth;
 
 public sealed record LoginCommandResponse(string AccesToken, Guid UserId);
 
-internal sealed class LoginCommandHandler(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IJwtProvider jwtProvider) : IRequestHandler<LoginCommand, Result<LoginCommandResponse>>
+internal sealed class LoginCommandHandler(IRefreshTokenRepository refreshTokenRepository,IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IJwtProvider jwtProvider) : IRequestHandler<LoginCommand, Result<LoginCommandResponse>>
 {
     public async Task<Result<LoginCommandResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
@@ -45,11 +48,39 @@ internal sealed class LoginCommandHandler(UserManager<AppUser> userManager, Sign
 
             return Result<LoginCommandResponse>.Failure("Email veya Şifre Yanlış.");
         }
-
+     
         await userManager.ResetAccessFailedCountAsync(user);
 
      
-        string token = await jwtProvider.CreateTokenAsync(user,user.PasswordHash!,cancellationToken);
+        string token = await jwtProvider.CreateTokenAsync(user,cancellationToken);
+
+
+        string refreshToken = await jwtProvider.CreateRefreshTokenAsync();
+
+        string refreshHash = jwtProvider.HashRefreshToken(refreshToken);
+
+        await refreshTokenRepository.RevokeUserTokensAsync(user.Id, cancellationToken);
+        await refreshTokenRepository.AddAsync(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = refreshHash,
+            Expires = DateTime.UtcNow.AddDays(7)
+        }, cancellationToken);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        
+        httpContextAccessor.HttpContext!.Response.Cookies.Append(
+            "refresh_token",
+            refreshToken,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(7)
+            });
+
 
         return Result<LoginCommandResponse>.Succeed(new LoginCommandResponse(AccesToken: token, UserId: user.Id));
 

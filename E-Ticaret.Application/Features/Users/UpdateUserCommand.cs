@@ -1,7 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
 using E_Ticaret.Infrastructure.Abstractions;
-using ErrorOr;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;

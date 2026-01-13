@@ -9,6 +9,10 @@ internal sealed class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
     {
         builder.ToTable("CartItem");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Quantity).HasPrecision(18, 2);
+        builder.Property(x => x.UnitPrice).HasPrecision(18, 2);
+
+
     }
 }
 

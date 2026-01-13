@@ -10,6 +10,8 @@ namespace E_Ticaret.Persistence.Configurations
         {
             builder.ToTable("Order");
             builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.TotalPrice).HasPrecision(18, 2);
         }
     }
 }

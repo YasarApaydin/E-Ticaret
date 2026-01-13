@@ -1,13 +1,12 @@
-﻿using Azure;
-using E_Ticaret.Application.Features.Roles;
+﻿using E_Ticaret.Application.Features.Roles;
 using E_Ticaret.Presentation.Abstractions;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace E_Ticaret.Presentation.Controllers
-{
+namespace E_Ticaret.Presentation.Controllers;
+
     public sealed class RolesController : ApiController
     {
         public RolesController(IMediator mediator) : base(mediator)
@@ -53,4 +52,3 @@ namespace E_Ticaret.Presentation.Controllers
         }
 
     }
-}

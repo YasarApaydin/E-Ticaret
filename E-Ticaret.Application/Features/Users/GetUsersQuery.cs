@@ -1,8 +1,9 @@
 ﻿using E_Ticaret.Domain.Common;
+using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Domain.Interfaces.Repositories;
 using MediatR;
 using TS.Result;
-using static E_Ticaret.Domain.Common.Pagination;
+using static E_Ticaret.Domain.Dtos.Pagination;
 
 namespace E_Ticaret.Application.Features.Users;
     public sealed record GetUsersQuery(

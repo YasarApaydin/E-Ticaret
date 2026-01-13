@@ -1,6 +1,4 @@
-﻿using E_Ticaret.Domain.Common;
-using E_Ticaret.Domain.Enums;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 
 namespace E_Ticaret.Domain.Entities
 {
@@ -8,6 +6,8 @@ namespace E_Ticaret.Domain.Entities
     {
         public string FirstName { get; set; } = default!;
         public string LastName { get; set; } = default!;
+        public string? UserTC { get; set; } 
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public Guid ImageId { get; set; }
         public Image Image { get; set; } = default!;
@@ -16,7 +16,7 @@ namespace E_Ticaret.Domain.Entities
         public DateTime? DeletedAt { get; set; }
 
 
-
+        public virtual ICollection<UserAddress> UserAddresses { get; set; } = new List<UserAddress>();
         public virtual ICollection<Order>? Orders { get; set; }
 
     }

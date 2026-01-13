@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Application.Features.Categories;
 using E_Ticaret.Application.Features.Order;
+using E_Ticaret.Application.Features.Payment;
 using E_Ticaret.Application.Features.Product;
 using E_Ticaret.Application.Features.Roles;
 using MediatR;
@@ -15,7 +16,7 @@ namespace E_Ticaret.Presentation.Controllers
     [Route("odata")]
     [ApiController]
     [EnableQuery]
-    [Authorize(AuthenticationSchemes = "Bearer")]
+    [Authorize]
     public class AppODataController(ISender sender):ODataController
     {
         public static IEdmModel GetEdmModel()
@@ -27,8 +28,30 @@ namespace E_Ticaret.Presentation.Controllers
             builder.EntitySet<GetAllOrdersQueryResponse>("getAllOrders");
             builder.EntitySet<GetDeletedProductResponse>("getDeletedProduct");
             builder.EntitySet<GetAllProductQueryResponse>("getProducts");
+            builder.EntitySet<GetAllPaymentQueryResponse>("getPayments");
+
+            builder.EntitySet<GetReturnRequestsResponse>("getReturnRequests");
+
             return builder.GetEdmModel();
         }
+
+
+        [HttpGet("getPayments")]
+        public async Task<IQueryable<GetAllPaymentQueryResponse>> GetAllPayments(CancellationToken cancellationToken)
+        {
+            var response = await sender.Send(new GetPaymentsQuery(), cancellationToken);
+            return response;
+        }
+
+
+
+        [HttpGet("getReturnRequests")]
+        public async Task<IQueryable<GetReturnRequestsResponse>> GetReturnRequests(CancellationToken cancellationToken)
+        {
+            var response = await sender.Send(new GetReturnRequestsQuery(), cancellationToken);
+            return response;
+        }
+
 
 
 

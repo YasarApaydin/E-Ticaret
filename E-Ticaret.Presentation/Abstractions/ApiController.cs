@@ -2,12 +2,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace E_Ticaret.Presentation.Abstractions
-{
+namespace E_Ticaret.Presentation.Abstractions;
 
     [Route("api/[controller]/[action]")]
     [ApiController]
-    [Authorize(AuthenticationSchemes ="Bearer")]
+    [Authorize]
     public abstract class ApiController:ControllerBase
     {
 
@@ -22,4 +21,4 @@ namespace E_Ticaret.Presentation.Abstractions
 
      
     }
-}
+

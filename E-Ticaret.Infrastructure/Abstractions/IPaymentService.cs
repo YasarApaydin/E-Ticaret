@@ -1,4 +1,4 @@
-﻿using E_Ticaret.Domain.Common;
+﻿using E_Ticaret.Domain.Dtos;
 using TS.Result;
 
 namespace E_Ticaret.Infrastructure.Abstractions;

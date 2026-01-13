@@ -42,7 +42,7 @@ internal sealed class UpdateCategoryCommandHandler(ICategoryRepository categoryR
 
 
         }
-        return Result<string>.Failure("Kategori başarıyla güncellendi.");
+        return Result<string>.Succeed("Kategori başarıyla güncellendi.");
 
 
 

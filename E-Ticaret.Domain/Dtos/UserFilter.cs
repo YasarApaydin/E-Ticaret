@@ -1,6 +1,6 @@
-﻿using static E_Ticaret.Domain.Common.Pagination;
+﻿using static E_Ticaret.Domain.Dtos.Pagination;
 
-namespace E_Ticaret.Domain.Common
+namespace E_Ticaret.Domain.Dtos
 {
     public sealed record UserFilter(
         string? Search,

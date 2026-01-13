@@ -21,7 +21,7 @@ internal sealed class CartSummaryQueryHandler(ICartRespository cartRespository) 
 {
     public async Task<Result<CartSummaryResponse>> Handle(CartSummaryQuery request, CancellationToken cancellationToken)
     {
-        var cartSummary = await cartRespository.Where(c => c.UserId == request.UserId).Include(c => c.Items).ThenInclude(i => i.Product).FirstOrDefaultAsync(cancellationToken);
+        var cartSummary = await cartRespository.Where(c => c.AppUserId == request.UserId).Include(c => c.Items).ThenInclude(i => i.Product).FirstOrDefaultAsync(cancellationToken);
     
     if(cartSummary is null)
         {

@@ -5,6 +5,7 @@
     {
         app.RegisterCategoryRoutes();
         app.RegisterCartRoutes();
+        app.RegisterOrderRoutes();
         app.RegisterProductRoutes();
     }
 

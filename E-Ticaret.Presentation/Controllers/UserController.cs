@@ -18,6 +18,96 @@ public sealed class UserController : ApiController
 
         return Ok(response);
     }
+
+
+    [HttpGet]
+    public async Task<IActionResult> GetQueryAddress([FromQuery] GetQueryAddressCommand request,CancellationToken cancellation)
+    {
+        var response = await mediator.Send(request, cancellation);
+        return Ok(response);
+    }
+
+
+    [HttpPost]
+    public async Task<IActionResult> PassiveUser([FromBody] PassiveUserCommand request,CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+
+
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand request,CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+
+
+    [HttpPost]
+    public async Task<IActionResult> SoftDeleteAddress([FromBody] SoftDeleteAddressCommand request, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+    [HttpPost]
+    public async Task<IActionResult> SoftDeleteUser([FromBody] SoftDeleteUserCommand request, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateAddress([FromBody] UpdateAddressCommand request, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+
+
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateUser([FromBody] UpdateUserCommand request, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+
+
+
+    [HttpPost]
+    public async Task<IActionResult> CreateUserAddress([FromBody] CreateAdressCommand request,CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+    }
+
+
+
+    [HttpPost]
+    public async Task<IActionResult> ActiveUser([FromBody] ActiveUserCommand request,CancellationToken cancellationToken)
+    {
+
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordCommand request,CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(request, cancellationToken);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
+    }
+
+
+
 }
 
 

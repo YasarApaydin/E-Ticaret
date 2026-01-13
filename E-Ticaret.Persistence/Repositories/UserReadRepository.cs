@@ -1,11 +1,10 @@
-﻿using E_Ticaret.Domain.Common;
+﻿using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Domain.Interfaces.Repositories;
 using E_Ticaret.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
-using static E_Ticaret.Domain.Common.Pagination;
+using static E_Ticaret.Domain.Dtos.Pagination;
 
-namespace E_Ticaret.Persistence.Repositories
-{
+namespace E_Ticaret.Persistence.Repositories;
     internal sealed class UserReadRepository: IUserReadRepository
     {
         private readonly AppDbContext _db;
@@ -73,4 +72,3 @@ namespace E_Ticaret.Persistence.Repositories
         }
 
     }
-}

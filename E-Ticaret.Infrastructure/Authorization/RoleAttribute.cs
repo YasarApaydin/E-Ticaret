@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
-namespace E_Ticaret.Infrastructure.Authorization
-{
+namespace E_Ticaret.Infrastructure.Authorization;
     public sealed class RoleAttribute : Attribute, IAuthorizationFilter
     {
 
@@ -38,4 +37,3 @@ namespace E_Ticaret.Infrastructure.Authorization
 
         }
     }
-}

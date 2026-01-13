@@ -4,8 +4,7 @@ using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace E_Ticaret.Presentation.Controllers
-{
+namespace E_Ticaret.Presentation.Controllers;
     public sealed class UserRolesController : ApiController
     {
         public UserRolesController(IMediator mediator) : base(mediator)
@@ -27,4 +26,3 @@ namespace E_Ticaret.Presentation.Controllers
             }
         }
     }
-}

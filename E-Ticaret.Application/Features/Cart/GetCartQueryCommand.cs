@@ -1,4 +1,4 @@
-﻿using E_Ticaret.Domain.Common;
+﻿using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Domain.Interfaces.Repositories;
 using FluentValidation;
 using MediatR;
@@ -33,11 +33,11 @@ internal sealed class GetCartQueryCommandHandler(ICartRespository cartRespositor
 {
     public async Task<Result<GetCartQueryResponse>> Handle(GetCartQueryCommand request, CancellationToken cancellationToken)
     {
-        var cartQuery = cartRespository.Where(c => c.UserId == request.UserId).Include(x => x.Items).ThenInclude(p => p.Product).Select(cart => new GetCartQueryResponse
+        var cartQuery = cartRespository.Where(c => c.AppUserId == request.UserId).Include(x => x.Items).ThenInclude(p => p.Product).Select(cart => new GetCartQueryResponse
         {
 
             Id = cart.Id,
-            UserId = cart.UserId,
+            UserId = cart.AppUserId,
             Items = cart.Items.Select(item => new CartItemResponse
             {
                 ProductId = item.ProductId,

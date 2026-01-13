@@ -5,21 +5,22 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace E_Ticaret.Persistence.Context
-{
-
+namespace E_Ticaret.Persistence.Context;
     internal sealed class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, AppUserClaim, AppUserRole, AppUserLogin, AppRoleClaim, AppUserToken>,IUnitOfWork
     {
 
-        public AppDbContext(DbContextOptions options) : base(options)
-        {
-            
-        }
+
+    private readonly IHttpContextAccessor httpContextAccessor;
+
+    public AppDbContext(DbContextOptions options, IHttpContextAccessor httpContextAccessor) : base(options)
+    {
+        this.httpContextAccessor = httpContextAccessor;
+    }
 
 
 
 
-        protected override void OnModelCreating(ModelBuilder builder)
+    protected override void OnModelCreating(ModelBuilder builder)
         {
             builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
@@ -29,7 +30,7 @@ namespace E_Ticaret.Persistence.Context
             
             var entries = ChangeTracker.Entries<BaseEntity>();
 
-            HttpContextAccessor httpContextAccessor = new HttpContextAccessor();
+ 
 
 
             var user = httpContextAccessor.HttpContext?.User;
@@ -43,7 +44,7 @@ namespace E_Ticaret.Persistence.Context
             {
                 if(entry.State== EntityState.Added)
                 {
-                    entry.Property(p => p.CreatedAt).CurrentValue=DateTimeOffset.Now;
+                    entry.Property(p => p.CreatedAt).CurrentValue=DateTimeOffset.UtcNow;
                     entry.Property(p => p.CreatorUser).CurrentValue = nameLastName;
                 }
 
@@ -51,11 +52,11 @@ namespace E_Ticaret.Persistence.Context
                 {
                     if(entry.Property(p => p.IsDeleted).CurrentValue == true)
                     {
-                        entry.Property(p => p.DeletedAt).CurrentValue = DateTimeOffset.Now;
+                        entry.Property(p => p.DeletedAt).CurrentValue = DateTimeOffset.UtcNow;
                     }
                     else
                     {
-                        entry.Property(p => p.UpdatedAt).CurrentValue = DateTimeOffset.Now;
+                        entry.Property(p => p.UpdatedAt).CurrentValue = DateTimeOffset.UtcNow;
 
                     }
                        
@@ -70,4 +71,4 @@ namespace E_Ticaret.Persistence.Context
 
 
     }
-}
+

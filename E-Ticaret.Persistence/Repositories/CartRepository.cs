@@ -20,7 +20,7 @@ namespace E_Ticaret.Persistence.Repositories
         {
            
             return await appDbContext.Set<Cart>()
-         .Where(x => x.UserId == userId)
+         .Where(x => x.AppUserId == userId)
          .Include(x => x.Items)
          .FirstOrDefaultAsync(cancellationToken);
         }

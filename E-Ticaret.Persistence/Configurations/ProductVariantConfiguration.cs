@@ -11,6 +11,8 @@ internal sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Pro
     {
         builder.ToTable("ProductVariant");
         builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Price).HasPrecision(18, 2);
     }
 }
 

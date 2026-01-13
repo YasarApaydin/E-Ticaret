@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace E_Ticaret.Persistence.Configurations
-{
+namespace E_Ticaret.Persistence.Configurations;
     internal sealed class UserConfiguration : IEntityTypeConfiguration<AppUser>
     {
         public void Configure(EntityTypeBuilder<AppUser> builder)
@@ -47,4 +46,3 @@ namespace E_Ticaret.Persistence.Configurations
 
       
     }
-}

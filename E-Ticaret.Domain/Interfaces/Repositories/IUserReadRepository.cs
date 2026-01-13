@@ -1,5 +1,5 @@
-﻿using E_Ticaret.Domain.Common;
-using static E_Ticaret.Domain.Common.Pagination;
+﻿using E_Ticaret.Domain.Dtos;
+using static E_Ticaret.Domain.Dtos.Pagination;
 
 namespace E_Ticaret.Domain.Interfaces.Repositories
 {

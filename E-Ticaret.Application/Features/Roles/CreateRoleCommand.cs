@@ -26,7 +26,7 @@ internal sealed class CreateRoleCommandHandler(IRoleRepository roleRepository, I
 
         AppRole appRole = new()
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = request.Name
         };
         await roleRepository.AddAsync(appRole, cancellationToken);

@@ -1,4 +1,4 @@
-﻿using E_Ticaret.Domain.Common;
+﻿using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Infrastructure.Abstractions;
 using MediatR;
 using TS.Result;

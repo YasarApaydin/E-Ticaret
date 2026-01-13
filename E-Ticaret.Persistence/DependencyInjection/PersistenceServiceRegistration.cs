@@ -10,8 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Scrutor;
-namespace E_Ticaret.Persistence.DependencyInjection
-{
+namespace E_Ticaret.Persistence.DependencyInjection;
     public static class PersistenceServiceRegistration
     {
 
@@ -25,7 +24,7 @@ namespace E_Ticaret.Persistence.DependencyInjection
 
 
             services.AddScoped<IEncryptionService, EncryptionService>();
-
+            services.AddScoped<IEmailService, EmailService>();
             services.AddDbContext<AppDbContext>(opt =>
             {
                 opt.UseSqlServer(connectionString);
@@ -52,23 +51,19 @@ namespace E_Ticaret.Persistence.DependencyInjection
             services.Configure<Jwt>(configuration.GetSection("Jwt"));
             services.ConfigureOptions<JwtOptionsSetup>();
 
-            services.AddAuthentication(options =>
+           services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
    .AddJwtBearer();
-            services.Configure<KeycloakConfiguration>(configuration.GetSection("KeycloakConfiguration"));
-
-
-            
-
-            services.AddScoped<KeycloakService>();
-
+          
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
-
+            services.Configure<IyzicoSettings>(configuration.GetSection("Iyzipay"));
+            services.AddHttpClient<IImageUploadService, ImageService>();
 
             services.AddScoped<IUnitOfWork>(x => x.GetRequiredService<AppDbContext>());
+       
 
             services.Scan(s => s.FromAssemblies(
                 typeof(PersistenceServiceRegistration).Assembly)
@@ -81,4 +76,4 @@ namespace E_Ticaret.Persistence.DependencyInjection
 
         }
     }
-}
+
