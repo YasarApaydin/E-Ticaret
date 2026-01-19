@@ -1,10 +1,12 @@
 ﻿using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using TS.Result;
 
 namespace E_Ticaret.Application.Features.Order;
-    public sealed record GetOrderDetailQuery(Guid OrderId):IRequest<GetOrderDetailResponse>;
+    public sealed record GetOrderDetailQuery(Guid OrderId):IRequest<Result<GetOrderDetailResponse>>;
 
 
 
@@ -28,19 +30,27 @@ public sealed class OrderDetailItemResponse
 }
 
 
-internal sealed class GetOrderDetailQueryHandler(IOrderRepository orderRepository) : IRequestHandler<GetOrderDetailQuery, GetOrderDetailResponse>
+internal sealed class GetOrderDetailQueryHandler(IOrderRepository orderRepository,ICurrentUserService currentUserService) : IRequestHandler<GetOrderDetailQuery, Result<GetOrderDetailResponse>>
 {
-    public async Task<GetOrderDetailResponse> Handle(GetOrderDetailQuery request, CancellationToken cancellationToken)
+    public async Task<Result<GetOrderDetailResponse>> Handle(GetOrderDetailQuery request, CancellationToken cancellationToken)
     {
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId == Guid.Empty)
+        {
+
+            return Result<GetOrderDetailResponse>.Failure("Yetkisiz erişim veya kullanıcı bulunamadı.");
+        }
+
+
+
         var order = await orderRepository.Where(x => x.Id == request.OrderId).Include(x => x.User).Include(x => x.Items).ThenInclude(x => x.Product).FirstOrDefaultAsync(cancellationToken);
 
         if(order is null)
         {
-            return null!;
+            return Result<GetOrderDetailResponse>.Failure("Sipariş bulunamadı.");
         }
 
 
-        return new GetOrderDetailResponse
+        var response =  new GetOrderDetailResponse
         {
             Id = order.Id,
             CreatedAt = order.CreatedAt,
@@ -56,7 +66,7 @@ internal sealed class GetOrderDetailQueryHandler(IOrderRepository orderRepositor
                 Quantity =i.Quantity
             }).ToList()
         };
-
+        return Result<GetOrderDetailResponse>.Succeed(response);
 
     }
 }

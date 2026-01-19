@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using Mapster;
@@ -8,23 +9,32 @@ using TS.Result;
 
 namespace E_Ticaret.Application.Features.Cart;
 
-    public sealed record CreateCartCommand(Guid Id): IRequest<Result<string>>;
+    public sealed record CreateCartCommand(): IRequest<Result<string>>;
 
 
-internal sealed class CreateCartCommandHandler(ICartRespository cartRespository, IUnitOfWork unitOfWork) : IRequestHandler<CreateCartCommand, Result<string>>
+internal sealed class CreateCartCommandHandler(ICartRespository cartRespository,ICurrentUserService currentUserService, IUnitOfWork unitOfWork) : IRequestHandler<CreateCartCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
-        bool existingCart = await cartRespository.AnyAsync(c => c.Id == request.Id, cancellationToken);
+
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId == Guid.Empty)
+        {
+            return Result<string>.Failure("Yetkisiz erişim veya kullanıcı bulunamadı.");
+        }
+
+
+
+        bool existingCart = await cartRespository.AnyAsync(c => c.AppUserId == currentUserService.UserId && !c.IsDeleted, cancellationToken);
 
         if(existingCart)
         {
             return Result<string>.Failure("Kullanıcının Sepeti Zaten Mevcut.");
         }
-
-       E_Ticaret.Domain.Entities.Cart newCart = request.Adapt<E_Ticaret.Domain.Entities.Cart>();
-
-        cartRespository.Add(newCart);
+        var newCart = new E_Ticaret.Domain.Entities.Cart
+        {
+            AppUserId = currentUserService.UserId
+        };
+        await cartRespository.AddAsync(newCart,cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -33,10 +43,3 @@ internal sealed class CreateCartCommandHandler(ICartRespository cartRespository,
     }
 }
 
-public sealed class CreateCartCommandValidator : AbstractValidator<CreateCartCommand>
-{
-    public CreateCartCommandValidator()
-    {
-        RuleFor(x => x.Id).NotEmpty().NotNull().WithMessage("Id Boş Olamaz!");
-    }
-}

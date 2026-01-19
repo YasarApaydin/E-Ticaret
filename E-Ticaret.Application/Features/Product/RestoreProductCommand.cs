@@ -19,23 +19,20 @@ internal sealed class RestoreProductCommandHandler(IUnitOfWork unitOfWork, IProd
     public async Task<Result<string>> Handle(RestoreProductCommand request, CancellationToken cancellationToken)
     {
 
-        E_Ticaret.Domain.Entities.Product product = await productRepository.GetByExpressionAsync(c => c.Id == request.Id, cancellationToken);
+        E_Ticaret.Domain.Entities.Product product = await productRepository.GetByExpressionWithTrackingAsync(c => c.Id == request.Id && c.IsDeleted, cancellationToken);
 
         if (product is null)
         {
             return Result<string>.Failure("Ürün Bulunamadı.");
         }
 
-        if (!product.IsDeleted)
-        {
-            return Result<string>.Failure("Ürün Zaten Aktif Durumda.");
-        }
+       
 
 
         product.IsDeleted = false;
         product.DeletedAt = null;
-        product.UpdatedAt = DateTime.UtcNow;
-
+      
+     
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result<string>.Succeed("Ürün Başarıyla Geri Yüklendi.");

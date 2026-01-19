@@ -1,18 +1,25 @@
 ﻿using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Cart;
-    public sealed record ClearCartCommand(Guid Id):IRequest<Result<string>>;
+    public sealed record ClearCartCommand():IRequest<Result<string>>;
 
 
-internal sealed class ClearCartCommandHandler(ICartRespository cartRespository,IUnitOfWork unitOfWork) : IRequestHandler<ClearCartCommand, Result<string>>
+internal sealed class ClearCartCommandHandler(ICartRespository cartRespository,IUnitOfWork unitOfWork,ICurrentUserService currentUserService) : IRequestHandler<ClearCartCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(ClearCartCommand request, CancellationToken cancellationToken)
     {
-        var cart = await cartRespository.GetCartWithItemsAsync(request.Id, cancellationToken);
+
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId==Guid.Empty)
+        {
+            return Result<string>.Failure("Yetkisiz erişim veya kullanıcı bulunamadı.");
+        }
+
+        var cart = await cartRespository.GetCartWithItemsAsync(currentUserService.UserId, cancellationToken);
 
         if(cart is null)
         {
@@ -35,10 +42,3 @@ internal sealed class ClearCartCommandHandler(ICartRespository cartRespository,I
 }
 
 
-public sealed class ClearCartCommandValidator : AbstractValidator<ClearCartCommand>
-{
-    public ClearCartCommandValidator()
-    {
-        RuleFor(x => x.Id).NotEmpty().NotNull().WithMessage("Kullanıcı Sepeti Bulunamadı!");
-    }
-}

@@ -17,7 +17,7 @@ internal sealed class ResetPasswordCommandHandler(UserManager<AppUser> userManag
         var user = await userManager.FindByEmailAsync(request.Email);
         if(user is null)
         {
-            return Result<string>.Failure("Kullanıcı Bulunamadı.");
+            return Result<string>.Failure("Şifre sıfırlama işlemi tamamlandı.");
         }
 
 
@@ -28,7 +28,7 @@ internal sealed class ResetPasswordCommandHandler(UserManager<AppUser> userManag
 
         if (!result.Succeeded)
         {
-           return Result<string>.Failure("Şifre sıfırlanamadı. Token geçersiz olabilir.");
+           return Result<string>.Failure("Şifre sıfırlama işlemi başarısız.");
         }
 
         return Result<string>.Succeed("Şifreniz başarıyla güncellendi.");
@@ -42,7 +42,7 @@ public sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPassw
     {
 
         RuleFor(x => x.Token)
-         .NotEmpty().NotNull().WithMessage("Token eksik veya geçersiz.");
+         .NotEmpty().NotNull().WithMessage("Şifre sıfırlama işlemi tamamlandı.");
 
 
         RuleFor(p => p.NewPassword).NotNull().WithMessage("Şifre Boş Olamaz");

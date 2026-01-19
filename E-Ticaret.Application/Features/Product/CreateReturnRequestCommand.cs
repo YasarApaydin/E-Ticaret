@@ -16,7 +16,7 @@ internal sealed class CreateReturnRequestCommandHandler(IUnitOfWork unitOfWork,I
     public async Task<Result<string>> Handle(CreateReturnRequestCommand request, CancellationToken cancellationToken)
     {
 
-        var exitRequest = await returnRequestRepository.AnyAsync(x => x.OrderId == request.OrderId, cancellationToken);
+        var exitRequest = await returnRequestRepository.AnyAsync(x => x.OrderId == request.OrderId && !x.IsDeleted, cancellationToken);
         if (exitRequest)
         {
             return Result<string>.Failure("Bu Sipariş İçin Zaten İade Talebi Vardır.");

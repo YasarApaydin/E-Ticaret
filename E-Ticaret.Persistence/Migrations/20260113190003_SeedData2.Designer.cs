@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace E_Ticaret.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260108105559_SeedData1")]
-    partial class SeedData1
+    [Migration("20260113190003_SeedData2")]
+    partial class SeedData2
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -306,9 +306,8 @@ namespace E_Ticaret.Persistence.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 2)
@@ -494,9 +493,8 @@ namespace E_Ticaret.Persistence.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 2)
@@ -1059,7 +1057,7 @@ namespace E_Ticaret.Persistence.Migrations
             modelBuilder.Entity("E_Ticaret.Domain.Entities.UserAddress", b =>
                 {
                     b.HasOne("E_Ticaret.Domain.Entities.AppUser", "User")
-                        .WithMany()
+                        .WithMany("UserAddresses")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1070,6 +1068,8 @@ namespace E_Ticaret.Persistence.Migrations
             modelBuilder.Entity("E_Ticaret.Domain.Entities.AppUser", b =>
                 {
                     b.Navigation("Orders");
+
+                    b.Navigation("UserAddresses");
                 });
 
             modelBuilder.Entity("E_Ticaret.Domain.Entities.Cart", b =>

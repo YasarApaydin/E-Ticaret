@@ -8,7 +8,7 @@ using TS.Result;
 
 namespace E_Ticaret.Application.Features.Categories;
     public sealed record UpdateCategoryCommand(
-        Guid Id,
+        Guid CategoryId,
         string Name,
         string Description
         ) : IRequest<Result<string>>;
@@ -18,32 +18,37 @@ internal sealed class UpdateCategoryCommandHandler(ICategoryRepository categoryR
 {
     public async Task<Result<string>> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
     {
-        Category category = await categoryRepository.GetByExpressionAsync(p => p.Id == request.Id,cancellationToken);
-
+        Category category = await categoryRepository.GetByExpressionAsync(p => p.Id == request.CategoryId, cancellationToken);
         if(category is null)
         {
-            return Result<string>.Failure("Category Bulunamadı.");
+            return Result<string>.Failure("Kategori Bulunamadı.");
         }
 
 
-        if(category.Name != request.Name)
+        bool isChanged = category.Name == request.Name && category.Description == request.Description;
+        if (isChanged)
         {
-            var isCheck = await categoryRepository.AnyAsync(p => p.Name == request.Name, cancellationToken);
-
-            if (isCheck)
-            {
-                return Result<string>.Failure("Aynı İsimde Kategori Mevcuttur.");
-            }
-
-
-
-            request.Adapt(category);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-
-
+            return Result<string>.Failure("Güncellenecek Alan Bulunamadı.");
         }
-        return Result<string>.Succeed("Kategori başarıyla güncellendi.");
+        if (category.Name != request.Name)
+        {
+            bool exists = await categoryRepository.AnyAsync(p => p.Name == request.Name && p.Id != request.CategoryId, cancellationToken);
 
+            if (exists)
+            {
+              return Result<string>.Failure("Aynı isimde kategori zaten mevcut.");
+            }
+           
+        }
+
+
+
+        category.Name = request.Name;
+        category.Description = request.Description;
+      
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result<string>.Succeed("Kategori başarıyla güncellendi.");
 
 
 
@@ -55,8 +60,8 @@ public  class UpdateCategoryValidator: AbstractValidator<UpdateCategoryCommand>
 {
     public UpdateCategoryValidator()
     {
-        RuleFor(p => p.Id).NotNull().WithMessage("Category Id Boş Olamaz.");
-        RuleFor(p => p.Id).NotEmpty().WithMessage("Category Id Boş Olamaz.");
+        RuleFor(p => p.CategoryId).NotNull().WithMessage("Category Id Boş Olamaz.");
+        RuleFor(p => p.CategoryId).NotEmpty().WithMessage("Category Id Boş Olamaz.");
         RuleFor(p => p.Name).NotNull().WithMessage("Category Adı Boş Olamaz.");
         RuleFor(p => p.Name).NotEmpty().WithMessage("Category Adı Boş Olamaz.");
         RuleFor(p => p.Name).MinimumLength(3).WithMessage("Category Adı 3 karakterden Az Olamaz.");

@@ -25,6 +25,7 @@ namespace E_Ticaret.Persistence.DependencyInjection;
 
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<IEmailService, EmailService>();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddDbContext<AppDbContext>(opt =>
             {
                 opt.UseSqlServer(connectionString);
@@ -59,7 +60,9 @@ namespace E_Ticaret.Persistence.DependencyInjection;
    .AddJwtBearer();
           
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
-            services.Configure<IyzicoSettings>(configuration.GetSection("Iyzipay"));
+
+        services.Configure<BaseUrlOptions>(configuration.GetSection("Frontend"));
+        services.Configure<IyzicoSettings>(configuration.GetSection("Iyzipay"));
             services.AddHttpClient<IImageUploadService, ImageService>();
 
             services.AddScoped<IUnitOfWork>(x => x.GetRequiredService<AppDbContext>());

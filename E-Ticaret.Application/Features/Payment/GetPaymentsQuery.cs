@@ -33,19 +33,19 @@ internal sealed class GetPaymentsQueryHandler(IPaymentRepository paymentReposito
 {
     public Task<IQueryable<GetAllPaymentQueryResponse>> Handle(GetPaymentsQuery request, CancellationToken cancellationToken)
     {
-        var paymentResponse = paymentRepository.Where(x => !x.IsDeleted).Include(x => x.Order).ThenInclude(x => x.Items).Select(x => new GetAllPaymentQueryResponse
+        var paymentResponse = paymentRepository.Where(x => !x.IsDeleted).Select(x => new GetAllPaymentQueryResponse
         {
 
 
             OrderId = x.OrderId,
-            UserId= x.Order.UserId,
-            PaymentProvider=x.PaymentProvider,
-            PaymentReference= x.PaymentReference,
-            IsSuccess= x.IsSuccess,
-            PaidAt= x.PaidAt,
-            TotalPrice= x.Order.TotalPrice,
-            Status= x.Order.Status,
-            ItemCount= x.Order.Items.Count
+            UserId = x.Order.UserId,
+            PaymentProvider = x.PaymentProvider,
+            PaymentReference = x.PaymentReference,
+            IsSuccess = x.IsSuccess,
+            PaidAt = x.PaidAt,
+            TotalPrice = x.Order.TotalPrice,
+            Status = x.Order.Status,
+            ItemCount = x.Order.Items.Count
 
 
         }).AsQueryable();

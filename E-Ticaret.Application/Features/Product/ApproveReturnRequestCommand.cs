@@ -12,7 +12,7 @@ internal sealed class ApproveReturnRequestCommandHandler(IUnitOfWork unitOfWork,
 {
     public async Task<Result<string>> Handle(ApproveReturnRequestCommand request, CancellationToken cancellationToken)
     {
-        var returnRequest = await returnRequestRepository.GetByExpressionWithTrackingAsync(p => p.OrderId == request.OrderId, cancellationToken);
+        var returnRequest = await returnRequestRepository.GetByExpressionWithTrackingAsync(p => p.OrderId == request.OrderId && !p.IsDeleted, cancellationToken);
         if (returnRequest is null)
         {
             return Result<string>.Failure("İade Talebi Bulunamadı.");

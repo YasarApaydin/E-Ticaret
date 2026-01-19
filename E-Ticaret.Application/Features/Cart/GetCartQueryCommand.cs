@@ -1,12 +1,13 @@
 ﻿using E_Ticaret.Domain.Dtos;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Cart;
-    public sealed record GetCartQueryCommand(Guid UserId): IRequest<Result<GetCartQueryResponse>>;
+    public sealed record GetCartQueryCommand(): IRequest<Result<GetCartQueryResponse>>;
 
 
 
@@ -29,11 +30,18 @@ public sealed class CartItemResponse
     public string ImageUrl { get; set; } = string.Empty;
 }
 
-internal sealed class GetCartQueryCommandHandler(ICartRespository cartRespository) : IRequestHandler<GetCartQueryCommand, Result<GetCartQueryResponse>>
+internal sealed class GetCartQueryCommandHandler(ICartRespository cartRespository,ICurrentUserService currentUserService) : IRequestHandler<GetCartQueryCommand, Result<GetCartQueryResponse>>
 {
     public async Task<Result<GetCartQueryResponse>> Handle(GetCartQueryCommand request, CancellationToken cancellationToken)
     {
-        var cartQuery = cartRespository.Where(c => c.AppUserId == request.UserId).Include(x => x.Items).ThenInclude(p => p.Product).Select(cart => new GetCartQueryResponse
+
+        if (!currentUserService.IsAuthenticated)
+        {
+            return Result<GetCartQueryResponse>.Failure("Yetkisiz Erişim.");
+        }
+
+
+        var cartQuery = cartRespository.Where(c => c.AppUserId == currentUserService.UserId).Include(x => x.Items).ThenInclude(p => p.Product).Select(cart => new GetCartQueryResponse
         {
 
             Id = cart.Id,
@@ -60,10 +68,3 @@ internal sealed class GetCartQueryCommandHandler(ICartRespository cartRespositor
     }
 }
 
-public sealed class GetCartQueryCommandValidator : AbstractValidator<GetCartQueryCommand>
-{
-    public GetCartQueryCommandValidator()
-    {
-        RuleFor(x => x.UserId).NotNull().NotEmpty().WithMessage("UserId Boş Olamaz!");
-    }
-}

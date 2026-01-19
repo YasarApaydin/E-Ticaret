@@ -1,6 +1,7 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Infrastructure.Abstractions;
 using E_Ticaret.Infrastructure.Options;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -22,17 +23,19 @@ namespace E_Ticaret.Persistence.Services;
         return Task.FromResult(Convert.ToBase64String(randomBytes));
     }
 
-    public  Task<string> CreateTokenAsync(AppUser appUser,CancellationToken cancellationToken = default)
+    public   Task<string> CreateTokenAsync(AppUser appUser,string role,CancellationToken cancellationToken = default)
         {
-
+     
             Claim[] claims = new Claim[]
             {
                 new Claim("sub", appUser.Id.ToString()),
                 new Claim("NameLastname",string.Join(" ",appUser.FirstName,appUser.LastName)),
-                new Claim("Email",appUser.Email)
+                new Claim("Email",appUser.Email),
+                new Claim(ClaimTypes.Role,role)
+               
             };
-            
-            JwtSecurityToken jwtSecurityToken = new(
+ 
+        JwtSecurityToken jwtSecurityToken = new(
 
                 issuer: jwt.Value.Issuer,
                 audience: jwt.Value.Audience,

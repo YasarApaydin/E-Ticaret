@@ -50,11 +50,12 @@ internal sealed class RefreshTokenCommandHandler(IJwtProvider jwtProvider, UserM
         }
 
 
-        
 
 
+        var role = (await userManager.GetRolesAsync(user)).First();
 
-        string newaccessToken =await jwtProvider.CreateTokenAsync(user, cancellationToken);
+
+        string newaccessToken =await jwtProvider.CreateTokenAsync(user, role, cancellationToken);
 
 
         string newRefreshToken = await jwtProvider.CreateRefreshTokenAsync();

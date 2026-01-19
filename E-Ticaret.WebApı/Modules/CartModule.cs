@@ -9,31 +9,32 @@ namespace E_Ticaret.WebApı.Modules;
     {
     public static void RegisterCartRoutes(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup("/baskets").WithTags("Baskets").RequireAuthorization();
+        RouteGroupBuilder group = app.MapGroup("/baskets").WithTags("Baskets");
 
         group.MapPost("add", async (ISender sender, [FromBody] AddToCartCommand request, CancellationToken cancellationToken) =>
         {
             var response = await sender.Send(request, cancellationToken);
 
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
 
-        }).Produces<Result<string>>();
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin"));
 
 
 
-        group.MapDelete(string.Empty, async(ISender sender, [FromBody] ClearCartCommand request, CancellationToken cancellationToken) =>
+        group.MapDelete(string.Empty, async(ISender sender, CancellationToken cancellationToken) =>
         {
-            var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            var response = await sender.Send(new ClearCartCommand(), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin")); 
 
 
-        group.MapPost("create", async (ISender sender, [FromBody] CreateCartCommand request, CancellationToken cancellationToken) =>
+
+        group.MapPost("create", async (ISender sender,CancellationToken cancellationToken) =>
         {
-            var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
+            var response = await sender.Send(new CreateCartCommand(), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
 
-        }).Produces<Result<string>>();
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin")); 
 
 
 
@@ -46,48 +47,43 @@ namespace E_Ticaret.WebApı.Modules;
 
 
 
-        group.MapPost("remove", async (ISender sender, [FromBody] RemoveCartItemCommand request, CancellationToken cancellationToken) =>
+        group.MapPost("items/{productId:guid}/soft-delete", async (ISender sender,Guid productId, CancellationToken cancellationToken) =>
         {
-            var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            var response = await sender.Send(new SoftDeleteCartItemCommand(productId), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User", "Admin", "SuperAdmin"));
 
         group.MapPatch(string.Empty, async (ISender sender, [FromBody] UpdateCartQuantityCommand request, CancellationToken cancellationToken) =>
         {
             var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User", "Admin", "SuperAdmin"));
 
 
 
-        group.MapGet(string.Empty, async(ISender sender,HttpContext context, CancellationToken cancellationToken) =>
+        group.MapGet(string.Empty, async(ISender sender,CancellationToken cancellationToken) =>
         {
 
-            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrEmpty(userId))
-                return Results.Unauthorized();
+       
 
 
 
 
-            var response = await sender.Send(new CartSummaryQuery(Guid.Parse(userId)), cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<CartSummaryResponse>>();
+            var response = await sender.Send(new CartSummaryQuery(), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<CartSummaryResponse>>().RequireAuthorization(p => p.RequireRole("User", "Admin", "SuperAdmin"));
+        
 
 
-        group.MapGet("getBasketQuery", async (ISender sender, HttpContext context, CancellationToken cancellationToken) =>
+        group.MapGet("getBasketQuery", async (ISender sender, CancellationToken cancellationToken) =>
         {
-            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrEmpty(userId))
-                return Results.Unauthorized();
+      
 
 
-
-            var response = await sender.Send(new GetCartQueryCommand(Guid.Parse(userId)), cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<GetCartQueryResponse>>();
+            var response = await sender.Send(new GetCartQueryCommand(), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<GetCartQueryResponse>>().RequireAuthorization(p => p.RequireRole("User", "Admin", "SuperAdmin"));
     }
 
 

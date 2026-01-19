@@ -6,7 +6,7 @@ using MediatR;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Roles;
-    public sealed record RemoveRoleCommand(Guid Id, string Name):IRequest<Result<string>>;
+    public sealed record RemoveRoleCommand(Guid Id):IRequest<Result<string>>;
 
 
 internal sealed class RemoveRoleCommandHandler(IUnitOfWork unitOfWork, IRoleRepository roleRepository) : IRequestHandler<RemoveRoleCommand, Result<string>>

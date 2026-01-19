@@ -14,14 +14,14 @@ public sealed record CreateProductVariantCommand(Guid ProductId,
     string? StockCode):IRequest<Result<string>>;
 
 
-internal sealed class CreateProductVariantCommandHandler(IUnitOfWork unitOfWork,IProductVariantRepository productVariantRepository) : IRequestHandler<CreateProductVariantCommand, Result<string>>
+internal sealed class CreateProductVariantCommandHandler(IUnitOfWork unitOfWork,IProductRepository productRepository,IProductVariantRepository productVariantRepository) : IRequestHandler<CreateProductVariantCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(CreateProductVariantCommand request, CancellationToken cancellationToken)
     {
 
 
 
-        var isCheck = await productVariantRepository.AnyAsync(p => p.ProductId == request.ProductId && p.VariantName == request.VariantName,cancellationToken);
+        var isCheck = await productVariantRepository.AnyAsync(p => p.ProductId == request.ProductId && p.VariantName.ToLower() == request.VariantName.ToLower() ,cancellationToken);
 
 
         if (isCheck)
@@ -29,10 +29,18 @@ internal sealed class CreateProductVariantCommandHandler(IUnitOfWork unitOfWork,
             return Result<string>.Failure("Bu İsimde Ürün Variantı Zaten Mevcut.");
         }
 
+
+        var productExits = await productRepository.AnyAsync(x => x.Id == request.ProductId && !x.IsDeleted, cancellationToken);
+
+        if (!productExits)
+        {
+            return Result<string>.Failure("Ürün Bulunamadı.");
+        }
+
         ProductVariant productVariant = request.Adapt<ProductVariant>();
 
 
-        productVariantRepository.Add(productVariant);
+       await productVariantRepository.AddAsync(productVariant,cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result<string>.Succeed("Ürün Varyantı Başarıyla Oluşturuldu.");
     }

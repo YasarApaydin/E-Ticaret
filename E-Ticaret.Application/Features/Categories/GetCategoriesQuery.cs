@@ -21,7 +21,7 @@ internal sealed class GetCategoriesQueryHandler(ICategoryRepository categoryRepo
 {
     public Task<IQueryable<GetAllCategoriesQueryResponse>> Handle(GetCategoriesQuery request, CancellationToken cancellationToken)
     {
-        var response = categoryRepository.Where(c=> !c.IsDeleted).Include(c => c.Products).Select(s => new GetAllCategoriesQueryResponse
+        var response = categoryRepository.Where(c=> !c.IsDeleted).Select(s => new GetAllCategoriesQueryResponse
         {
             Name = s.Name,
             Description = s.Description,

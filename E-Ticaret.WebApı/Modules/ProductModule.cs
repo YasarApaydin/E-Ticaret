@@ -3,6 +3,7 @@ using E_Ticaret.Domain.Dtos;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using TS.Result;
 
 namespace E_Ticaret.WebApı.Modules;
@@ -10,25 +11,24 @@ namespace E_Ticaret.WebApı.Modules;
     {
    public static void RegisterProductRoutes(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup("/products").WithTags("Products").RequireAuthorization();
+        RouteGroupBuilder group = app.MapGroup("/products").WithTags("Products");
 
 
-        group.MapPost(string.Empty, async (ISender sender, [FromBody] CreateProductCommand request, CancellationToken cancellationToken) =>
+        group.MapPost("{categoryId:guid}", async (ISender sender,Guid categoryId, [FromBody] CreateProductRequestDto dto, CancellationToken cancellationToken) =>
         {
-            var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            var response = await sender.Send(new CreateProductCommand(dto.Name,dto.Description,dto.Price,dto.Stock,dto.ImageUrl, categoryId), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("Admin","SuperAdmin"));
 
 
 
 
-
-        group.MapPost("{orderId:guid}/return-requests/approve", async (Guid orderId, [FromBody] ApproveReturnRequestDto dto, ISender sender,CancellationToken cancellation) =>
+        group.MapPut("{orderId:guid}/return-requests/approve", async (Guid orderId, [FromBody] ApproveReturnRequestDto dto, ISender sender,CancellationToken cancellation) =>
         {
             
             var response = await sender.Send(new ApproveReturnRequestCommand(orderId,dto.Reason),cancellation);
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
-        }).Produces<Result<string>>();
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("Admin", "SuperAdmin"));
 
 
         group.MapPost("{orderId:guid}/return-requests",
@@ -39,7 +39,7 @@ namespace E_Ticaret.WebApı.Modules;
         var response = await sender.Send(new CreateReturnRequestCommand(orderId,dto.Reason), ct);
 
         return response.IsSuccessful ? Results.Ok(response): Results.BadRequest(response);
-    }).Produces<Result<string>>();
+    }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin")); 
 
 
         group.MapPost("{productId:guid}/variants",
@@ -49,41 +49,49 @@ namespace E_Ticaret.WebApı.Modules;
 
                var response = await sender.Send(new CreateProductVariantCommand(productId,request.VariantName,request.Price,request.Stock,request.StockCode), ct);
                return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
-           }).Produces<Result<string>>();
+           }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin")); 
 
 
 
-        group.MapPost("{id:guid}/soft-delete",
+        group.MapPost("{id}/soft-delete",
           async (Guid id, ISender sender, CancellationToken cancellationToken) =>
           {
               var response = await sender.Send(new SoftDeleteProductCommand(id), cancellationToken);
               return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
           })
-      .Produces<Result<string>>();
+      .Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("Admin", "SuperAdmin"));
 
 
 
-        group.MapPut(string.Empty, async (ISender sender, [FromBody] UpdateProductCommand request, CancellationToken cancellationToken) =>
+
+
+        group.MapPut("{ id:guid}", async (ISender sender, Guid id,[FromBody] UpdateProductRequest dto, CancellationToken cancellationToken) =>
         {
-            var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            var response = await sender.Send(new UpdateProductCommand(id,dto.Name,dto.Description,dto.Price,dto.Stoct,dto.ImageUrl,dto.CategoryId), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("Admin", "SuperAdmin"));
 
 
-        group.MapDelete(string.Empty, async ( ISender sender, [FromQuery] Guid id, CancellationToken cancellationToken) =>
+
+
+
+        group.MapDelete("{id:guid}", async ( ISender sender,Guid id, CancellationToken cancellationToken) =>
         {
             var response = await sender.Send(new RemoveProductCommand(id), cancellationToken);
 
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
 
-        }).Produces<Result<string>>();
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole( "SuperAdmin"));
 
 
-        group.MapPost("restore", async (ISender sender, [FromQuery] Guid id, CancellationToken cancellationToken) =>
+
+
+
+        group.MapPost("{id:guid}/restore", async (ISender sender, Guid id, CancellationToken cancellationToken) =>
         {
             var response = await sender.Send(new RestoreProductCommand(id), cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("Admin","SuperAdmin"));
 
     
     }

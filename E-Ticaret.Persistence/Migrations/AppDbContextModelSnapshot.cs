@@ -303,9 +303,8 @@ namespace E_Ticaret.Persistence.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 2)
@@ -491,9 +490,8 @@ namespace E_Ticaret.Persistence.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 2)
@@ -1056,7 +1054,7 @@ namespace E_Ticaret.Persistence.Migrations
             modelBuilder.Entity("E_Ticaret.Domain.Entities.UserAddress", b =>
                 {
                     b.HasOne("E_Ticaret.Domain.Entities.AppUser", "User")
-                        .WithMany()
+                        .WithMany("UserAddresses")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1067,6 +1065,8 @@ namespace E_Ticaret.Persistence.Migrations
             modelBuilder.Entity("E_Ticaret.Domain.Entities.AppUser", b =>
                 {
                     b.Navigation("Orders");
+
+                    b.Navigation("UserAddresses");
                 });
 
             modelBuilder.Entity("E_Ticaret.Domain.Entities.Cart", b =>

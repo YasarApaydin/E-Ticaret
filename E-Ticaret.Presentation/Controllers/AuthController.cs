@@ -1,4 +1,5 @@
 ﻿using E_Ticaret.Application.Features.Auth;
+using E_Ticaret.Infrastructure.Authorization;
 using E_Ticaret.Presentation.Abstractions;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -25,14 +26,7 @@ namespace E_Ticaret.Presentation.Controllers;
     public async Task<IActionResult> Login(LoginCommand registerCommand, CancellationToken cancellationToken)
         {
             var response = await mediator.Send(registerCommand, cancellationToken);
-            if (response.IsSuccessful)
-            {
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, response);
-            }
+        return response.IsSuccessful ? Ok(response) : Unauthorized(response);
 
         }
 
@@ -43,14 +37,7 @@ namespace E_Ticaret.Presentation.Controllers;
     public async Task<IActionResult> Register(RegisterCommand registerCommand,CancellationToken cancellationToken)
         {
            var response= await mediator.Send(registerCommand, cancellationToken);
-        if (response.IsSuccessful)
-        {
-            return Ok(response);
-        }
-        else
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, response);
-        }
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
     }
 
 
@@ -60,14 +47,7 @@ namespace E_Ticaret.Presentation.Controllers;
     public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailCommand command,CancellationToken cancellationToken)
         {
             var response = await mediator.Send(command, cancellationToken);
-        if (response.IsSuccessful)
-        {
-            return Ok(response);
-        }
-        else
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, response);
-        }
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
     }
 
     [HttpPost("refresh-token")]
@@ -76,27 +56,17 @@ namespace E_Ticaret.Presentation.Controllers;
     {
         var response = await mediator.Send(new RefreshTokenCommand(), cancellation);
 
-        if (response.IsSuccessful)
-        {
-            return Ok(response);
+        return response.IsSuccessful ? Ok(response) : Unauthorized(response);
 
-        }
-
-        return Unauthorized(response);
     }
 
     [HttpPost("logout")]
+    [RoleFilter("Admin","User", "SuperAdmin")]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
         var response = await mediator.Send(new LogoutCommand(),cancellationToken);
 
-        if (response.IsSuccessful)
-        {
-            return Ok(response);
-
-        }
-
-        return BadRequest(response);
+        return response.IsSuccessful ? Ok(response) : BadRequest(response);
 
     }
 

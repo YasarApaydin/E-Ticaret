@@ -15,15 +15,24 @@ internal sealed class UpdateOrderStatusCommandHandler(IOrderRepository orderRepo
 {
     public async Task<Result<string>> Handle(UpdateOrderStatusCommand request, CancellationToken cancellationToken)
     {
-        var order = await orderRepository.GetByExpressionWithTrackingAsync(x => x.Id == request.OrderId, cancellationToken);
+        var order = await orderRepository.GetByExpressionWithTrackingAsync(x => x.Id == request.OrderId && !x.IsDeleted, cancellationToken);
 
         if(order is null)
         {
             return Result<string>.Failure("Order bulunamadı.");
         }
 
+
+        if (order.Status == request.Status)
+        {
+         return Result<string>.Failure("Sipariş zaten bu durumda.");
+
+        }
+   
+
+
         order.Status = request.Status;
-        order.UpdatedAt = DateTime.UtcNow;
+        
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<string>.Succeed($"Sipariş durumu güncellendi: {order.Status}");

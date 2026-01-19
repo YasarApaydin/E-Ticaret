@@ -1,12 +1,13 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Categories;
-    public sealed record RemoveCategoryCommand(Guid Id): IRequest<Result<string>>;
+    public sealed record RemoveCategoryCommand(Guid CategoryId): IRequest<Result<string>>;
 
 
 
@@ -14,7 +15,12 @@ internal sealed class RemoveCategoryCommandHandler(IUnitOfWork unitOfWork, ICate
 {
     public async Task<Result<string>> Handle(RemoveCategoryCommand request, CancellationToken cancellationToken)
     {
-        Category category = await categoryRepository.GetByExpressionAsync(c => c.Id == request.Id, cancellationToken);
+
+      
+
+
+
+        Category category = await categoryRepository.GetByExpressionAsync(c => c.Id == request.CategoryId && c.IsDeleted, cancellationToken);
         if(category is null)
         {
             return Result<string>.Failure("Category Bulunamadı.");
@@ -34,7 +40,7 @@ public class RemoveCategoryCommandValidator: AbstractValidator<RemoveCategoryCom
 {
     public RemoveCategoryCommandValidator()
     {
-        RuleFor(p => p.Id).NotEmpty().WithMessage("Category Id Boş Olamaz.");
-        RuleFor(p => p.Id).NotNull().WithMessage("Category Id Boş Olamaz.");
+        RuleFor(p => p.CategoryId).NotEmpty().WithMessage("Category Id Boş Olamaz.");
+        RuleFor(p => p.CategoryId).NotNull().WithMessage("Category Id Boş Olamaz.");
     }
 }

@@ -21,7 +21,7 @@ internal sealed class UpdateProductCommandHandler(IUnitOfWork unitOfWork, IProdu
 {
     public async Task<Result<string>> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
-        E_Ticaret.Domain.Entities.Product product = await productRepository.GetByExpressionAsync(p => p.Id == request.Id, cancellationToken);
+        E_Ticaret.Domain.Entities.Product product = await productRepository.GetByExpressionWithTrackingAsync(p => p.Id == request.Id, cancellationToken);
 
         if(product is null)
         {
@@ -29,7 +29,7 @@ internal sealed class UpdateProductCommandHandler(IUnitOfWork unitOfWork, IProdu
         }
 
 
-        var isChek = await productRepository.AnyAsync(p => p.Name == request.Name, cancellationToken);
+        var isChek = await productRepository.AnyAsync(p => p.Name == request.Name && p.Id != request.Id && !p.IsDeleted, cancellationToken);
 
         if (isChek)
         {
@@ -37,7 +37,15 @@ internal sealed class UpdateProductCommandHandler(IUnitOfWork unitOfWork, IProdu
         }
 
 
-        request.Adapt(product);
+        product.Name = request.Name;
+        product.Description = request.Description;
+        product.Price = request.Price;
+        product.Stoct = request.Stoct;
+        product.ImageUrl = request.ImageUrl;
+        product.CategoryId = request.CategoryId;
+
+      
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<string>.Succeed("Ürün Başarılı Bir Şekilde Güncellendi.");
@@ -51,24 +59,14 @@ public sealed class UpdateProductCommandValidator : AbstractValidator<UpdateProd
 {
     public UpdateProductCommandValidator()
     {
-        RuleFor(p => p.Name).NotEmpty().WithMessage("Ürün Adı Boş Olamaz.");
-        RuleFor(p => p.Name).NotNull().WithMessage("Ürün Adı Boş Olamaz.");
+        RuleFor(p => p.Name).NotNull().NotEmpty().WithMessage("Ürün Adı Boş Olamaz.");
+
         RuleFor(p => p.Name).MinimumLength(3).WithMessage("Ürün Adı En az 3 Karakter Olmalıdır.");
-        RuleFor(p => p.Price).NotEmpty().WithMessage("Ürün Fiyatı Boş Olamaz.");
-        RuleFor(p => p.Price).NotNull().WithMessage("Ürün Fiyatı Boş Olamaz.");
-
-        RuleFor(p => p.Id).NotEmpty().WithMessage("Ürün Id Boş Olamaz.");
-        RuleFor(p => p.Id).NotNull().WithMessage("Ürün Id Boş Olamaz.");
-
-
-
-        RuleFor(p => p.Stoct).NotEmpty().WithMessage("Ürün Stock Boş Olamaz.");
-        RuleFor(p => p.Stoct).NotNull().WithMessage("Ürün Stock Boş Olamaz.");
-
-
-        RuleFor(p => p.Description).NotEmpty().WithMessage("Ürün Acıklaması Boş Olamaz.");
-        RuleFor(p => p.Description).NotNull().WithMessage("Ürün Acıklaması Boş Olamaz.");
-
+        RuleFor(p => p.Price).NotNull().NotEmpty().WithMessage("Ürün Fiyatı Boş Olamaz.");
+        RuleFor(p => p.Id).NotNull().NotEmpty().WithMessage("Ürün Id Boş Olamaz.");
+        RuleFor(p => p.Stoct).NotNull().NotEmpty().WithMessage("Ürün Stock Boş Olamaz.");
+        RuleFor(p => p.Stoct).GreaterThan(0).WithMessage("Ürün Stocku 0 dan Büyük Olmalıdır.");
+        RuleFor(p => p.Description).NotNull().NotEmpty().WithMessage("Ürün Acıklaması Boş Olamaz.");
         RuleFor(p => p.Description).MinimumLength(5).WithMessage("Ürün Acıklaması 5 Karakterden Az Olamaz.");
     }
 }

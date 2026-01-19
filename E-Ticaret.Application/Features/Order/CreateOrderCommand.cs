@@ -2,6 +2,7 @@
 using E_Ticaret.Domain.Enums;
 using E_Ticaret.Domain.Events.Orders;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
@@ -9,17 +10,24 @@ using Microsoft.AspNetCore.Components.Forms;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Order;
-    public sealed record CreateOrderCommand(Guid UserId): IRequest<Result<Guid>>;
+    public sealed record CreateOrderCommand(): IRequest<Result<Guid>>;
 
 
 
 internal sealed class CreateOrderCommandHandler(ICartRespository cartRepository,
     IOrderRepository orderRepository,
-    IUnitOfWork unitOfWork,IMediator mediator) : IRequestHandler<CreateOrderCommand, Result<Guid>>
+    IUnitOfWork unitOfWork,IMediator mediator, ICurrentUserService currentUserService) : IRequestHandler<CreateOrderCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
-        var cart = await cartRepository.GetCartWithItemsAsync(request.UserId,cancellationToken);
+
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId == Guid.Empty)
+        {
+
+            return Result<Guid>.Failure("Yetkisiz erişim veya kullanıcı bulunamadı.");
+        }
+
+        var cart = await cartRepository.GetCartWithItemsAsync(currentUserService.UserId,cancellationToken);
     if(cart is null || !cart.Items.Any())
         {
             return Result<Guid>.Failure("Sepet Boş");
@@ -28,7 +36,7 @@ internal sealed class CreateOrderCommandHandler(ICartRespository cartRepository,
 
         var order = new E_Ticaret.Domain.Entities.Order
         {
-            UserId = request.UserId,
+            UserId = currentUserService.UserId,
             Status = OrderStatus.Pending,
             TotalPrice = cart.Items.Sum(x=> x.UnitPrice* x.Quantity)
         };
@@ -60,11 +68,3 @@ internal sealed class CreateOrderCommandHandler(ICartRespository cartRepository,
 }
 
 
-
-public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
-{
-    public CreateOrderCommandValidator()
-    {
-        RuleFor(x => x.UserId).NotEmpty().NotNull().WithMessage("UserId Boş Olamaz.");
-    }
-}

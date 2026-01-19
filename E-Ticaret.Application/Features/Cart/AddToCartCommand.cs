@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
@@ -7,37 +8,58 @@ using TS.Result;
 
 namespace E_Ticaret.Application.Features.Cart;
 
-    public sealed record AddToCartCommand(Guid UserId,
+    public sealed record AddToCartCommand(
     Guid ProductId,
-    decimal Quantity) :IRequest<Result<string>>;
+    int Quantity) :IRequest<Result<string>>;
 
 
 internal sealed class AddToCartCommandHandler(
         ICartRespository cartRepository,
     IProductRepository productRepository,
-    IUnitOfWork unitOfWork
+    IUnitOfWork unitOfWork,
+    ICurrentUserService currentUserService
     ) : IRequestHandler<AddToCartCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(AddToCartCommand request, CancellationToken cancellationToken)
     {
+
+        var userId = currentUserService.UserId;
+        if (userId == Guid.Empty)
+        {
+            return Result<string>.Failure("Kullanıcı bulunamadı.");
+
+        }
+            
+
+
+
+
         var product = await productRepository.GetByExpressionAsync(x => x.Id == request.ProductId, cancellationToken);
         if (product is null)
         {
             return Result<string>.Failure("Ürün Bulunamadı.");
         }
 
-        if (product.Stoct <= 0 || request.Quantity > product.Stoct)
-        {
-            return Result<string>.Failure("Ürün stokta yok veya istenen miktar mevcut değil.");
-        }
-        var cart = await cartRepository.GetCartWithItemsAsync(request.UserId, cancellationToken);
 
-        if(cart is null)
+        var cart = await cartRepository.GetCartWithItemsAsync(userId, cancellationToken);
+
+        var existingQuantity = cart?.Items
+            .FirstOrDefault(x => x.ProductId == request.ProductId)
+            ?.Quantity ?? 0;
+
+        if (existingQuantity + request.Quantity > product.Stoct)
+            return Result<string>.Failure("Stok yetersiz.");
+
+
+
+
+
+        if (cart is null)
         {
              cart = new E_Ticaret.Domain.Entities.Cart
             {
                 
-                 AppUserId = request.UserId,
+                 AppUserId = userId,
                  Items = new List<CartItem>()
              };
 
@@ -73,8 +95,7 @@ public sealed class AddToCartCommandValidator : AbstractValidator<AddToCartComma
 {
     public AddToCartCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().NotNull().WithMessage("Kullanıcı ID boş olamaz.");
+     
 
         RuleFor(x => x.ProductId)
             .NotEmpty().NotNull().WithMessage("Ürün ID boş olamaz.");

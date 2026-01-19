@@ -14,7 +14,7 @@ internal sealed class SoftDeleteCategoryCommandHandler(IUnitOfWork unitOfWork, I
 {
     public async Task<Result<string>> Handle(SoftDeleteCategoryCommand request, CancellationToken cancellationToken)
     {
-        Category category = await categoryRepository.GetByExpressionAsync(c => c.Id == request.Id, cancellationToken);
+        Category category = await categoryRepository.GetByExpressionAsync(c => c.Id == request.Id && !c.IsDeleted, cancellationToken);
         if (category is null)
         {
             return Result<string>.Failure("Category Bulunamadı.");
@@ -28,9 +28,9 @@ internal sealed class SoftDeleteCategoryCommandHandler(IUnitOfWork unitOfWork, I
 
 
         category.IsDeleted = true;
-        category.DeletedAt = DateTime.UtcNow;
-        category.UpdatedAt = DateTime.UtcNow;
-
+        
+      
+        categoryRepository.Update(category);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<string>.Succeed("Kategori Başarıyla Silindi.");

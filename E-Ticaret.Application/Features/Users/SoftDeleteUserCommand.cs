@@ -18,11 +18,26 @@ internal sealed class SoftDeleteUserCommandHandler(UserManager<AppUser> userMana
             return Result<string>.Failure("Kullanıcı Bulunamadı.");
         }
 
+        if (user.IsDeleted)
+        {
+            return Result<string>.Failure("Bu Hesap Silinmiştir.");
+        }
+
         user.IsDeleted = true;
+        user.LockoutEnabled = true;
         user.DeletedAt = DateTime.UtcNow;
         user.LockoutEnd = DateTimeOffset.MaxValue;
 
-        await userManager.UpdateAsync(user);
+     
+        var result = await userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            return Result<string>.Failure(
+                string.Join(", ", result.Errors.Select(e => e.Description))
+            );
+        }
+
         return Result<string>.Succeed("Hesabınız Başarıyla Silindi. Cıkışa Yönlendiriliyorsunuz.");
 
 

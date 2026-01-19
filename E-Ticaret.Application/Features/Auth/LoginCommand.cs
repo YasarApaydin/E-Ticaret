@@ -24,6 +24,10 @@ internal sealed class LoginCommandHandler(IRefreshTokenRepository refreshTokenRe
             .Where(u => u.UserName == request.UserNameOrEmail || u.Email == request.UserNameOrEmail)
             .FirstOrDefaultAsync(cancellationToken);
 
+        bool isPassive = user!.LockoutEnd == DateTimeOffset.MaxValue;
+
+
+
         if (user is null)
         { return Result<LoginCommandResponse>.Failure("Email veya Şifre Yanlış.");
         }
@@ -35,12 +39,15 @@ internal sealed class LoginCommandHandler(IRefreshTokenRepository refreshTokenRe
         }
 
      
-        var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+        var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: !isPassive);
 
         if (!result.Succeeded)
         {
             if (result.IsLockedOut)
             {
+              
+
+
                 var lockoutEnd = await userManager.GetLockoutEndDateAsync(user);
                 var remaining = lockoutEnd.HasValue ? lockoutEnd.Value.UtcDateTime - DateTime.UtcNow : TimeSpan.Zero;
                 return Result<LoginCommandResponse>.Failure($"Hesabınız geçici olarak kilitlendi. Lütfen {remaining.Minutes} dakika {remaining.Seconds} saniye sonra tekrar deneyiniz.");
@@ -51,8 +58,21 @@ internal sealed class LoginCommandHandler(IRefreshTokenRepository refreshTokenRe
      
         await userManager.ResetAccessFailedCountAsync(user);
 
-     
-        string token = await jwtProvider.CreateTokenAsync(user,cancellationToken);
+
+        if (isPassive)
+        {
+            user.LockoutEnd = null;
+          
+            var updateResult =await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                return Result<LoginCommandResponse>.Failure("Hesap Aktif Edilirken Hata Oluştu.");
+            }
+        }
+        var role = (await userManager.GetRolesAsync(user)).First();
+
+
+        string token = await jwtProvider.CreateTokenAsync(user, role, cancellationToken);
 
 
         string refreshToken = await jwtProvider.CreateRefreshTokenAsync();

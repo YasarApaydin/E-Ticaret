@@ -37,7 +37,7 @@ internal sealed class GetProductQueryHandler(IProductRepository productRepositor
     {
 
 
-        var response = productRepository.Where(x => !x.IsDeleted).Include(x => x.Category).Select(y => new GetAllProductQueryResponse
+        var response = productRepository.Where(x => !x.IsDeleted).Select(y => new GetAllProductQueryResponse
         {
 
             Name = y.Name,

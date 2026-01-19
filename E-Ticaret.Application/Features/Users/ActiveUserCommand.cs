@@ -1,4 +1,5 @@
 ﻿using E_Ticaret.Domain.Entities;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +12,8 @@ internal sealed class ActiveUserCommandHandler(UserManager<AppUser> userManager)
 {
     public async Task<Result<string>> Handle(ActiveUserCommand request, CancellationToken cancellationToken)
     {
+
+
         var user = await userManager.FindByIdAsync(request.UserId.ToString());
 
         if(user is null)
@@ -18,8 +21,7 @@ internal sealed class ActiveUserCommandHandler(UserManager<AppUser> userManager)
             return Result<string>.Failure("Kullanıcı Bulunamadı.");
         }
         user.LockoutEnd = null;
-        user.IsDeleted = false;
-        user.DeletedAt = null;
+ 
         await userManager.UpdateAsync(user);
         return Result<string>.Succeed("Kullanıcı Başarılı Şekilde Aktif Edildi.");
     
@@ -28,11 +30,11 @@ internal sealed class ActiveUserCommandHandler(UserManager<AppUser> userManager)
 }
 
 
-public sealed class ActiveUserCommandValidator : AbstractValidator<ActiveUserCommand>
+public sealed class ActiveUserCommandValidator:AbstractValidator<ActiveUserCommand>
 {
     public ActiveUserCommandValidator()
     {
-        RuleFor(x => x.UserId).NotNull().NotNull().WithMessage("Kullanıcı Id Boş Olamaz.");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("Kullanıcı Id Boş Olamaz.");
     }
 }
- 
+

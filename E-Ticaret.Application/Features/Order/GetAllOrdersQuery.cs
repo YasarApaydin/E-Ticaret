@@ -23,7 +23,7 @@ internal sealed class GetAllOrdersQueryHandler(IOrderRepository orderRepository)
 {
     public Task<IQueryable<GetAllOrdersQueryResponse>> Handle(GetAllOrdersQuery request, CancellationToken cancellationToken)
     {
-        var query = orderRepository.GetAll().Include(x => x.User).Select(x => new GetAllOrdersQueryResponse
+        var query = orderRepository.GetAll().Select(x => new GetAllOrdersQueryResponse
         {
             UserId = x.UserId,
             CreatedAt = x.CreatedAt,

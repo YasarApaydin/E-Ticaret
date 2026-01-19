@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using MediatR;
@@ -13,8 +14,10 @@ internal sealed class RestoreCategoryCommandHandler(IUnitOfWork unitOfWork, ICat
 {
     public async Task<Result<string>> Handle(RestoreCategoryCommand request, CancellationToken cancellationToken)
     {
+    
 
-        Category category = await categoryRepository.GetByExpressionAsync(c => c.Id == request.Id, cancellationToken);
+
+        Category category = await categoryRepository.GetByExpressionAsync(c => c.Id == request.Id , cancellationToken);
 
         if(category is null)
         {
@@ -29,7 +32,7 @@ internal sealed class RestoreCategoryCommandHandler(IUnitOfWork unitOfWork, ICat
 
         category.IsDeleted = false;
         category.DeletedAt = null;
-        category.UpdatedAt = DateTime.UtcNow;
+     
 
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

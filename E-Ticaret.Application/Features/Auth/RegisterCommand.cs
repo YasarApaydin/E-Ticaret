@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Auth;
@@ -102,7 +103,6 @@ internal sealed class RegisterCommandHandler(IImageUploadService ımageUploadSer
             PhoneNumber = request.Phone,
             ImageId = ımage.Id
 
-
         };
 
 
@@ -112,10 +112,10 @@ internal sealed class RegisterCommandHandler(IImageUploadService ımageUploadSer
         {
             return Result<string>.Failure("Kullanıcı Oluşturulamadı.");
         }
-        var verifitionCode = new Random().Next(100000, 999999).ToString();
+        var verifitionCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
 
-
+        await mediator.Publish(new UserRegisteredDomainEvent(appUser),cancellationToken);
 
         await mediator.Publish(new UserDomainEvent(appUser, verifitionCode), cancellationToken);
 

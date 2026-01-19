@@ -11,12 +11,15 @@ namespace E_Ticaret.WebApı.Modules;
     {
     public static void RegisterOrderRoutes(this IEndpointRouteBuilder app)
     {
-        RouteGroupBuilder group = app.MapGroup("/orders").WithTags("Orders").RequireAuthorization();
-        group.MapPost("cancel", async (ISender sender, [FromQuery] Guid orderId, CancellationToken cancellationToken) =>
+        RouteGroupBuilder group = app.MapGroup("/orders").WithTags("Orders");
+
+
+
+        group.MapPatch("{orderId:guid}/cancel", async (ISender sender, Guid orderId, CancellationToken cancellationToken) =>
         {
             var response = await sender.Send(new CancelOrderCommand(orderId), cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<string>>();
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin"));
 
 
 
@@ -24,27 +27,20 @@ namespace E_Ticaret.WebApı.Modules;
         group.MapGet("order", async(ISender sender, [FromQuery] Guid orderId, CancellationToken cancellationToken) =>
         {
             var response = await sender.Send(new GetOrderDetailQuery(orderId), cancellationToken);
-            return response is null
-               ? Results.InternalServerError(response)
-               : Results.Ok(response);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
 
-
-        }).Produces<GetOrderDetailResponse>();
+        }).Produces<GetOrderDetailResponse>().RequireAuthorization(p => p.RequireRole("User", "Admin", "SuperAdmin"));
 
 
 
 
-        group.MapGet("user", async (ISender sender, HttpContext context, CancellationToken cancellationToken) =>
+        group.MapGet("my", async (ISender sender, CancellationToken cancellationToken) =>
         {
-            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrEmpty(userId))
-                return Results.Unauthorized();
 
 
-            var response = await sender.Send(new GetOrdersByUserQuery(Guid.Parse(userId)), cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<List<GetUserOrderResponse>>();
+            var response = await sender.Send(new GetOrdersByUserQuery(), cancellationToken);
+            return Results.Ok(response);
+        }).Produces<List<GetUserOrderResponse>>().RequireAuthorization(p => p.RequireRole("User","Admin", "SuperAdmin"));
 
 
 
@@ -54,16 +50,16 @@ namespace E_Ticaret.WebApı.Modules;
         {
             var response = await sender.Send(request, cancellationToken);
 
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
 
-        }).Produces<Result<string>>();
+        }).Produces<Result<string>>().RequireAuthorization(p => p.RequireRole( "Admin", "SuperAdmin"));
 
 
-        group.MapPost("", async (ISender sender, [FromBody] CreateOrderCommand request, CancellationToken cancellationToken) =>
+        group.MapPost(string.Empty, async (ISender sender, CancellationToken cancellationToken) =>
         {
-            var response = await sender.Send(request, cancellationToken);
-            return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-        }).Produces<Result<Guid>>();
+            var response = await sender.Send(new CreateOrderCommand(), cancellationToken);
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).Produces<Result<Guid>>().RequireAuthorization(p => p.RequireRole("User", "Admin", "SuperAdmin")) ;
     }
 
 

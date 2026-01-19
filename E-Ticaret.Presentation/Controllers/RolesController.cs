@@ -1,4 +1,6 @@
 ﻿using E_Ticaret.Application.Features.Roles;
+using E_Ticaret.Domain.Dtos;
+using E_Ticaret.Infrastructure.Authorization;
 using E_Ticaret.Presentation.Abstractions;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -14,22 +16,24 @@ namespace E_Ticaret.Presentation.Controllers;
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CreateRoleCommand reguest,CancellationToken cancellationToken)
+    [RoleFilter("Admin", "SuperAdmin")]
+    public async Task<IActionResult> Create(CreateRoleRequest dto,CancellationToken cancellationToken)
         {
-           var response= await mediator.Send(reguest, cancellationToken);
+           var response= await mediator.Send(new CreateRoleCommand(dto.Name), cancellationToken);
             if (response.IsSuccessful)
             {
                 return NoContent();
             }
             else
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, response);
+            return BadRequest(response);
             }
         }
 
         [HttpGet]
         [EnableRateLimiting("DefaultPolicy")]
-        public async Task<IActionResult> GetAll([FromQuery] GetRolesQuery reguest,CancellationToken cancellationToken)
+    [RoleFilter("Admin", "SuperAdmin")]
+    public async Task<IActionResult> GetAll([FromQuery] GetRolesQuery reguest,CancellationToken cancellationToken)
         {
          var response = await mediator.Send(reguest,cancellationToken);
 
@@ -37,18 +41,17 @@ namespace E_Ticaret.Presentation.Controllers;
         }
 
 
-        [HttpDelete]
-        public async Task<IActionResult> RemoveById( RemoveRoleCommand reguest, CancellationToken cancellationToken)
+    [HttpDelete("{id:guid}")]
+    [RoleFilter("Admin", "SuperAdmin")]
+    public async Task<IActionResult> RemoveById( Guid id, CancellationToken cancellationToken)
         {
-          var response= await mediator.Send(reguest, cancellationToken);
-            if (response.IsSuccessful)
-            {
-                return NoContent();
-            }
-            else
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, response);
-            }
+          var response= await mediator.Send(new RemoveRoleCommand(id), cancellationToken);
+        if (!response.IsSuccessful)
+        {
+            return NotFound(response);
         }
+
+        return NoContent();
+    }
 
     }

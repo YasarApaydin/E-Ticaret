@@ -1,11 +1,12 @@
 ﻿using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Cart;
-    public sealed record CartSummaryQuery(Guid UserId):IRequest<Result<CartSummaryResponse>>;
+    public sealed record CartSummaryQuery():IRequest<Result<CartSummaryResponse>>;
 
 
 
@@ -17,11 +18,18 @@ public sealed class CartSummaryResponse
     public decimal TotalPrice { get; set; }
 }
 
-internal sealed class CartSummaryQueryHandler(ICartRespository cartRespository) : IRequestHandler<CartSummaryQuery, Result<CartSummaryResponse>>
+internal sealed class CartSummaryQueryHandler(ICartRespository cartRespository, ICurrentUserService currentUserService) : IRequestHandler<CartSummaryQuery, Result<CartSummaryResponse>>
 {
     public async Task<Result<CartSummaryResponse>> Handle(CartSummaryQuery request, CancellationToken cancellationToken)
     {
-        var cartSummary = await cartRespository.Where(c => c.AppUserId == request.UserId).Include(c => c.Items).ThenInclude(i => i.Product).FirstOrDefaultAsync(cancellationToken);
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId == Guid.Empty)
+        {
+            return Result<CartSummaryResponse>.Failure("Yetkisiz Erişim.");
+        }
+
+
+
+        var cartSummary = await cartRespository.Where(c => c.AppUserId == currentUserService.UserId).Include(c => c.Items).ThenInclude(i => i.Product).FirstOrDefaultAsync(cancellationToken);
     
     if(cartSummary is null)
         {
@@ -32,7 +40,7 @@ internal sealed class CartSummaryQueryHandler(ICartRespository cartRespository) 
 
         var response = new CartSummaryResponse
         {
-            UserId = request.UserId,
+            UserId = currentUserService.UserId,
             ProductCount = cartSummary.Items.Count,
             TotalItemCount = cartSummary.Items.Sum(i => (int)i.Quantity),
             TotalPrice = cartSummary.Items.Sum(i => i.Quantity * i.UnitPrice)
@@ -43,10 +51,3 @@ internal sealed class CartSummaryQueryHandler(ICartRespository cartRespository) 
 }
 
 
-public sealed class CartSummaryQueryValidator: AbstractValidator<CartSummaryQuery>
-{
-    public CartSummaryQueryValidator()
-    {
-        RuleFor(c => c.UserId).NotEmpty().NotNull().WithMessage("Kullanıcı Id Boş Olamaz.");
-    }
-}

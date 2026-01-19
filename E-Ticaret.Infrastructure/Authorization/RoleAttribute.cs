@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace E_Ticaret.Infrastructure.Authorization;
-    public sealed class RoleAttribute : Attribute, IAuthorizationFilter
+    public sealed class RoleAttribute :  IAuthorizationFilter
     {
 
         private readonly IUserRoleRepository roleRepository;
-        private readonly string role;
+        private readonly string[] role;
 
-        public RoleAttribute(string role, IUserRoleRepository roleRepository)
+        public RoleAttribute(string[] role, IUserRoleRepository roleRepository)
         {
             this.role = role;
             this.roleRepository = roleRepository;
@@ -26,11 +26,14 @@ namespace E_Ticaret.Infrastructure.Authorization;
                 context.Result = new UnauthorizedResult();
                 return;
             }
-            var userRoleHash = roleRepository.Where(p => p.UserId.ToString() == userIdClaim.Value).Include(c => c.AppRole).Any(p => p.AppRole.Name ==role);
-            if (!userRoleHash)
+        var normalizedRoles = role.Select(r => r.ToUpperInvariant()).ToArray();
+
+
+            var userRoleHash = roleRepository.Where(p => p.UserId.ToString() == userIdClaim.Value).Include(c => c.AppRole).Any(x => normalizedRoles.Contains(x.AppRole.NormalizedName));
+        if (!userRoleHash)
             {
-                context.Result = new UnauthorizedResult();
-                return;
+                context.Result = new ForbidResult();
+            return;
             }
 
                 

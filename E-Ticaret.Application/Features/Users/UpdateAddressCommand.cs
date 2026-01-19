@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using Mapster;
@@ -8,34 +9,52 @@ using Microsoft.AspNetCore.Identity;
 using TS.Result;
 
 namespace E_Ticaret.Application.Features.Users;
-public sealed record UpdateAddressCommand(Guid Id, Guid UserId, string? AddressLine1, string? Addressheader, string? AddressLine2, string? City, string? PostalCode, string? Country) :IRequest<Result<string>>;
+public sealed record UpdateAddressCommand(Guid Id, string? AddressLine1, string? Addressheader, string? AddressLine2, string? City, string? PostalCode, string? Country) :IRequest<Result<string>>;
 
 
 
-internal sealed class UdateAddressCommandHandler(UserManager<AppUser> userManager, IAddressRepository addressRepository, IUnitOfWork unitOfWork) : IRequestHandler<UpdateAddressCommand, Result<string>>
+internal sealed class UdateAddressCommandHandler( IAddressRepository addressRepository,ICurrentUserService currentUserService, IUnitOfWork unitOfWork) : IRequestHandler<UpdateAddressCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(UpdateAddressCommand request, CancellationToken cancellationToken)
     {
 
-        UserAddress adressIsCheck = await addressRepository.GetByExpressionAsync(p => p.Id == request.Id, cancellationToken);
+        UserAddress adressIsCheck = await addressRepository.GetByExpressionAsync(p => p.Id == request.Id && p.UserId== currentUserService.UserId && !p.IsDeleted, cancellationToken);
         if(adressIsCheck is null)
         {
             return Result<string>.Failure("Address Not Found.");
         }
 
 
-        var user = await userManager.FindByIdAsync(request.UserId.ToString());
-        if (user is null)
-        {
-            return Result<string>.Failure("User Not Found");
 
-        }
 
-        var ischeck = await addressRepository.AnyAsync(p => p.UserId == request.UserId && p.Addressheader == request.Addressheader, cancellationToken);
+        var ischeck = await addressRepository.AnyAsync(p => p.UserId == currentUserService.UserId && p.Addressheader == request.Addressheader && p.Id != request.Id && !p.IsDeleted, cancellationToken);
         if (ischeck)
         {
             return Result<string>.Failure("Bu Adres Başlığı Zaten Mevcut");
         }
+
+
+
+        if (request.AddressLine1 is not null)
+            adressIsCheck.AddressLine1 = request.AddressLine1;
+
+        if (request.AddressLine2 is not null)
+            adressIsCheck.AddressLine2 = request.AddressLine2;
+
+        if (request.Addressheader is not null)
+            adressIsCheck.Addressheader = request.Addressheader;
+
+        if (request.City is not null)
+            adressIsCheck.City = request.City;
+
+        if (request.PostalCode is not null)
+            adressIsCheck.PostalCode = request.PostalCode;
+
+        if (request.Country is not null)
+            adressIsCheck.Country = request.Country;
+
+
+
 
         request.Adapt(adressIsCheck);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -52,8 +71,7 @@ public sealed class UpdateAddressCommandValidator : AbstractValidator<UpdateAddr
     public UpdateAddressCommandValidator()
     {
         RuleFor(x => x.Id).NotNull().NotEmpty().WithMessage("Adres Id Boş Olamaz.");
-        RuleFor(x => x.UserId).NotNull().NotEmpty().WithMessage("Kullanıcı Id Boş Olamaz.");
-
+     
 
         RuleFor(x => x.Addressheader).NotNull().NotEmpty().WithMessage("Adres Başlığı Boş Olamaz.");
         RuleFor(x => x.Addressheader).MinimumLength(2).WithMessage("Adres Başlığı En Az 2 Karakter Olmalıdır.");

@@ -1,5 +1,6 @@
 ﻿using E_Ticaret.Domain.Entities;
 using E_Ticaret.Domain.Interfaces.Repositories;
+using E_Ticaret.Infrastructure.Abstractions;
 using FluentValidation;
 using GenericRepository;
 using Mapster;
@@ -12,11 +13,27 @@ public sealed record CreateCategoryCommand(
    string Description
    ) : IRequest<Result<string>>;
 
-internal sealed class CreateCategoryCommandHandler(ICategoryRepository categoryRepository,IUnitOfWork unitOfWork) : IRequestHandler<CreateCategoryCommand, Result<string>>
+internal sealed class CreateCategoryCommandHandler(ICategoryRepository categoryRepository,IUnitOfWork unitOfWork,ICurrentUserService currentUserService) : IRequestHandler<CreateCategoryCommand, Result<string>>
 {
     public async Task<Result<string>> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
     {
-        var isCheck = await categoryRepository.AnyAsync(p => p.Name == request.Name, cancellationToken);
+
+
+
+
+
+
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId == Guid.Empty)
+        {
+            return Result<string>.Failure("Yetkisiz erişim veya kullanıcı bulunamadı.");
+        }
+
+
+
+        var name = request.Name.Trim().ToLower();
+
+
+        var isCheck = await categoryRepository.AnyAsync(p => p.Name.ToLower() == name, cancellationToken);
 
         if (isCheck)
         {
@@ -26,9 +43,14 @@ internal sealed class CreateCategoryCommandHandler(ICategoryRepository categoryR
         }
 
 
-        Category category = request.Adapt<Category>();
+        var category = new Category
+        {
+            Name = request.Name.Trim(),
+            Description = request.Description.Trim()
+        };
 
-        categoryRepository.Add(category);
+
+        await categoryRepository.AddAsync(category,cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<string>.Succeed("Kategori Başarıyla Oluşturuldu.");

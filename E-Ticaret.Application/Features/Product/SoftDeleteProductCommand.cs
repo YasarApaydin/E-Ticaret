@@ -31,8 +31,7 @@ internal sealed class SoftDeleteProductCommandHandler(IUnitOfWork unitOfWork, IP
 
 
         product.IsDeleted = true;
-        product.DeletedAt = DateTime.UtcNow;
-        product.UpdatedAt = DateTime.UtcNow;
+       
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
